@@ -76,7 +76,7 @@ describe("city indexability", () => {
     expect(response.status).toBe(404);
   });
 
-  it("bypasses prior indexable HTML and caches the thin city's robots meta without additional D1 reads", async () => {
+  it("bypasses prior indexable HTML and serves the cached thin city after only the indexability check", async () => {
     const entries = new Map<string, Response>();
     const urlFor = (key: string) => `https://nursinghomegrade.com/__cache/${encodeURIComponent(key)}`;
     const oldKey = "html:v29:city:missouri:st-louis";
@@ -99,6 +99,10 @@ describe("city indexability", () => {
     const hit = await handleCity(request, env, "missouri", "st-louis");
     expect(hit.status).toBe(200);
     expect(await hit.text()).toBe(html);
-    expect(prepare).not.toHaveBeenCalled();
+    // A cache hit re-reads the city's current D1 membership (one query) so an
+    // ingest that moves it across the indexability threshold is not masked by
+    // cached HTML; it must not re-run the render queries.
+    expect(prepare).toHaveBeenCalledTimes(1);
+    expect(prepare.mock.calls[0]![0]).toContain("FROM facilities WHERE state = ?");
   });
 });
