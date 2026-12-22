@@ -2,6 +2,7 @@ import type { CMSFacility, Facility } from "../src/types";
 import { computeGrade, scoreToSummary, toSlug, type PenaltyDeficiency } from "../src/scoring";
 import { normalizeOwnerName, toOperatorSlug } from "../src/ownership";
 import { buildCmsNotesSql } from "./cms-notes-sql";
+import { cmsRequestInit } from "../src/cms-dataset-metadata";
 import { SITE_GRADE_DISTRIBUTION_REFRESH_SQL, SITE_STATS_REFRESH_SQL, STATE_STATS_CLEANUP_SQL, STATE_STATS_REFRESH_SQL } from "./stats-sql";
 import {
   SETUP_FILE,
@@ -136,7 +137,7 @@ export function buildFacilitySlugId(cmsId: string, slug: string): string {
 
 async function fetchProviderPage(offset: number): Promise<CMSFacility[]> {
   const url = `${PROVIDER_API_URL}?limit=${PAGE_SIZE}&offset=${offset}&sort_order=ASC&sort_by=cms_certification_number_ccn`;
-  const res = await fetch(url);
+  const res = await fetch(url, cmsRequestInit());
   if (!res.ok) throw new Error(`CMS Provider API error: ${res.status} at offset ${offset}`);
   const json = (await res.json()) as { results: CMSFacility[] };
   return json.results ?? [];
@@ -158,7 +159,7 @@ interface CMSDeficiency {
 
 async function fetchDeficiencyPage(offset: number): Promise<CMSDeficiency[]> {
   const url = `${DEFICIENCY_API_URL}?limit=${PAGE_SIZE}&offset=${offset}&sort_order=ASC&sort_by=cms_certification_number_ccn`;
-  const res = await fetch(url);
+  const res = await fetch(url, cmsRequestInit());
   if (!res.ok) throw new Error(`CMS Deficiency API error: ${res.status} at offset ${offset}`);
   const json = (await res.json()) as { results: CMSDeficiency[] };
   return json.results ?? [];
@@ -176,7 +177,7 @@ interface CMSOwnership {
 
 async function fetchOwnershipPage(offset: number): Promise<CMSOwnership[]> {
   const url = `${OWNERSHIP_API_URL}?limit=${PAGE_SIZE}&offset=${offset}&sort_order=ASC&sort_by=cms_certification_number_ccn`;
-  const res = await fetch(url);
+  const res = await fetch(url, cmsRequestInit());
   if (!res.ok) throw new Error(`CMS Ownership API error: ${res.status} at offset ${offset}`);
   const json = (await res.json()) as { results: CMSOwnership[] };
   return json.results ?? [];
@@ -194,7 +195,7 @@ interface CMSPenalty {
 
 async function fetchPenaltyPage(offset: number): Promise<CMSPenalty[]> {
   const url = `${PENALTIES_API_URL}?limit=${PAGE_SIZE}&offset=${offset}&sort_order=ASC&sort_by=cms_certification_number_ccn`;
-  const res = await fetch(url);
+  const res = await fetch(url, cmsRequestInit());
   if (!res.ok) throw new Error(`CMS Penalties API error: ${res.status} at offset ${offset}`);
   const json = (await res.json()) as { results: CMSPenalty[] };
   return json.results ?? [];
