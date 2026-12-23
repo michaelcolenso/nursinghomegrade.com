@@ -61,7 +61,7 @@ jobs:
         if: env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == ''
         run: echo "Cloudflare credentials are not configured; skipping remote D1 link-coverage check."
 
-cms-freshness:
+  cms-freshness:
     # The production data refresh is manual. This read-only check turns the
     # scheduled run red when CMS has published a release production hasn't loaded.
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
