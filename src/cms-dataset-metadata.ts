@@ -16,6 +16,33 @@ export interface CmsDatasetMetadata {
 export type FetchLike = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
 
 /**
+ * data.cms.gov answers Node's default `User-Agent: node` with a 403 "Access
+ * Denied" page (seen on the Dec 21, 2026 refresh), while the same request with
+ * another User-Agent succeeds. Every request to CMS sends this one instead.
+ * Set CMS_USER_AGENT to override it without a code change.
+ */
+export const CMS_USER_AGENT = "nursinghomegrade-ingest/1.0 (+https://nursinghomegrade.com)";
+
+type EnvLike = Record<string, string | undefined>;
+
+export function cmsUserAgent(
+  env: EnvLike | undefined = (globalThis as { process?: { env?: EnvLike } }).process?.env,
+): string {
+  const override = env?.CMS_USER_AGENT?.trim();
+  return override ? override : CMS_USER_AGENT;
+}
+
+/** Request options for every data.cms.gov call: JSON plus an explicit User-Agent. */
+export function cmsRequestInit(env?: EnvLike): RequestInit {
+  return {
+    headers: {
+      Accept: "application/json",
+      "User-Agent": env === undefined ? cmsUserAgent() : cmsUserAgent(env),
+    },
+  };
+}
+
+/**
  * CMS metadata normally uses ISO dates, but the parser accepts full timestamps
  * as well. Returning date-only values prevents timezone conversion from changing
  * the meaning of a release date.
@@ -76,7 +103,7 @@ export async function fetchCmsDatasetMetadata(
   fetchImpl: FetchLike = fetch,
 ): Promise<CmsDatasetMetadata> {
   const url = `${CMS_METASTORE_BASE}/${encodeURIComponent(identifier)}?show-reference-ids=true`;
-  const response = await fetchImpl(url, { headers: { Accept: "application/json" } });
+  const response = await fetchImpl(url, cmsRequestInit());
   if (!response.ok) {
     throw new Error(`CMS metastore error ${response.status} for dataset ${identifier}`);
   }
