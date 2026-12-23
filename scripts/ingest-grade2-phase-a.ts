@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 import {
   buildDataReleaseUpsert,
+  cmsRequestInit,
   fetchCmsDatasetMetadata,
   type DataReleaseRecord,
 } from "../src/cms-dataset-metadata";
@@ -71,7 +72,7 @@ async function fetchPage(datasetId: string, offset: number, label: string): Prom
   let lastError: unknown;
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
-      const response = await fetch(url);
+      const response = await fetch(url, cmsRequestInit());
       if (!response.ok) throw new Error(`${label} HTTP ${response.status} at offset ${offset}`);
       const body = (await response.json()) as { results?: CmsRow[] };
       return body.results ?? [];
